@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <title>Sisteme Bağlanılıyor...</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body { 
+            background: #0f172a; color: white; font-family: sans-serif; 
+            display: flex; flex-direction: column; align-items: center; 
+            justify-content: center; height: 100vh; margin: 0; 
+        }
+        .loader { 
+            border: 4px solid rgba(255,255,255,0.1); 
+            border-top: 4px solid #3b82f6; 
+            border-radius: 50%; width: 40px; height: 40px; 
+            animation: spin 1s linear infinite; margin-bottom: 20px; 
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <div class="loader"></div>
+    <div id="status" style="color: #94a3b8; font-size: 0.9rem;">Sisteme bağlanılıyor, lütfen bekleyin...</div>
+
+    <script>
+        // BURAYA KENDİ GIST ID'Nİ YAZ (Android'de kullandığın Gist ID)
+        const GIST_ID = "5e6c16d56d041fd5cf6ce322f0aa447a"; 
+        
+        // Gist'ten en güncel linki çekiyoruz
+        fetch(`https://api.github.com/gists/${GIST_ID}?t=${new Date().getTime()}`)
+            .then(response => response.json())
+            .then(data => {
+                const files = Object.keys(data.files);
+                if (files.length > 0) {
+                    const content = data.files[files[0]].content.trim();
+                    if (content.startsWith("http")) {
+                        document.getElementById("status").innerText = "Güncel bağlantı bulundu, yönlendiriliyorsunuz...";
+                        // 0.5 saniye sonra patronu tünele ışınla
+                        setTimeout(() => { window.location.href = content; }, 500);
+                    } else {
+                        document.getElementById("status").innerText = "Hata: Gist içinde geçerli bir link bulunamadı.";
+                    }
+                }
+            })
+            .catch(error => {
+                document.getElementById("status").innerText = "Bağlantı hatası: Sunucu kapalı olabilir.";
+                console.error(error);
+            });
+    </script>
+</body>
+</html>
